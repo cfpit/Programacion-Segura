@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preguntas y Respuestas (Proyección) — Spring Security 6 &amp; JWT (TP8)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-body: #1e293b;
+      --muted: #475569;
+      --accent: #0369a1;
+      --accent-bg: #e0f2fe;
+      --accent-border: #7dd3fc;
+      --accent-2: #047857;
+      --accent-2-bg: #d1fae5;
+      --accent-2-border: #6ee7b7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --code-bg: #f1f5f9;
+      --code-border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%);
+      border-bottom: 2px solid var(--border);
+      padding: 2rem 1.5rem 1.75rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-size: 2rem;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 1.15rem;
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .pill.green {
+      background: var(--accent-2-bg);
+      color: var(--accent-2);
+      border-color: var(--accent-2-border);
+    }
+
+    .pill.purple {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border-color: #c4b5fd;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 250, 252, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+    }
+
+    .toolbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      flex: 1 1 250px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .filter-btn, .action-btn {
+      padding: 0.45rem 0.82rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover, .action-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    main {
+      padding: 1.75rem 1.5rem 4rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .qa-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .qa-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .qa-card:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.07);
+    }
+
+    .qa-card.hidden {
+      display: none;
+    }
+
+    .qa-question {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 1.1rem 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .qa-q-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .qa-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .q-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      padding: 0.12rem 0.55rem;
+      border-radius: 5px;
+    }
+
+    .q-cat {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--purple);
+      background: var(--purple-bg);
+      padding: 0.12rem 0.6rem;
+      border-radius: 5px;
+    }
+
+    .chevron {
+      font-size: 1.1rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      margin-top: 0.25rem;
+    }
+
+    .qa-card.open .chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .qa-answer {
+      display: none;
+      padding: 0 1.3rem 1.3rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-body);
+      font-size: 1rem;
+    }
+
+    .qa-card.open .qa-answer {
+      display: block;
+    }
+
+    .qa-answer p {
+      margin: 0.85rem 0;
+    }
+
+    .qa-answer ul, .qa-answer ol {
+      margin: 0.6rem 0;
+      padding-left: 1.4rem;
+    }
+
+    .qa-answer li {
+      margin-bottom: 0.4rem;
+    }
+
+    code {
+      font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      color: #0369a1;
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      border: 1px solid var(--code-border);
+      font-weight: 600;
+    }
+
+    pre {
+      background: #f1f5f9;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+      overflow-x: auto;
+      margin: 0.85rem 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: #f0f9ff;
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.9rem 0;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .callout.tip {
+      border-left-color: var(--accent-2);
+      background: #ecfdf5;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.9rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .code-loc {
+      margin-top: 0.95rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      background: var(--accent-2-bg);
+      border: 1px solid var(--accent-2-border);
+      color: #064e3b;
+      font-size: 0.88rem;
+    }
+
+    .code-loc strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--accent-2);
+    }
+
+    .code-loc ul {
+      margin: 0.2rem 0 0;
+      padding-left: 1.2rem;
+    }
+
+    .code-loc li {
+      margin-bottom: 0.2rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media print {
+      .toolbar { display: none; }
+      .qa-card { break-inside: avoid; }
+      .qa-answer { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Preguntas y Respuestas: Spring Security 6 &amp; JWT</h1>
+      <p class="subtitle">
+        Versión clara para proyección — Basada en el proyecto <strong>TP8 — Plataforma Educativa</strong>
+        (Spring Boot 3.5.0, Spring Security 6, Java 21, Auth0 Java-JWT y MySQL).
+      </p>
+      <div class="meta-pills">
+        <span class="pill">UserDetailsService &amp; Beans</span>
+        <span class="pill green">hasRole / hasAuthority / hasPermission</span>
+        <span class="pill purple">SecurityFilterChain &amp; JWT Stateless</span>
+        <span class="pill">17 Preguntas (P01–P17)</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar por palabra clave, archivo o método (ej: SecurityConfig, hasAuthority, línea)..." />
+      </div>
+      <div class="filters" id="categoryFilters">
+        <button class="filter-btn active" data-cat="all">Todas</button>
+        <button class="filter-btn" data-cat="beans">Beans y Autenticación</button>
+        <button class="filter-btn" data-cat="autorizacion">hasRole / hasAuthority / hasPermission</button>
+        <button class="filter-btn" data-cat="filtros">SecurityFilterChain y Filtros</button>
+        <button class="filter-btn" data-cat="jwt">JWT Stateless</button>
+        <button class="filter-btn" data-cat="dominio">Dominio y Errores</button>
+      </div>
+      <div>
+        <button class="action-btn" id="toggleAllBtn">Expandir todas</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="stats-bar">
+      <span id="visibleCount">Mostrando 17 de 17 preguntas</span>
+      <span>Haz clic en cada pregunta para mostrar u ocultar la respuesta</span>
+    </div>
+
+    <div class="qa-list" id="qaList">
+
+      <!-- P01 -->
+      <article class="qa-card open" data-cat="beans">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P01</span>
+              <span class="q-cat">Beans y Autenticación</span>
+            </span>
+            <span>¿Para qué sirve el bean / interfaz <code>UserDetailsService</code> y cómo se implementa en este proyecto?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            <code>UserDetailsService</code> es la interfaz central de Spring Security encargada de <strong>cargar los datos de un usuario desde la fuente de datos</strong> (en este proyecto, MySQL vía JPA) a partir de su identificador único (<code>username</code>). Tiene un único método: <code>loadUserByUsername(String username)</code>, que retorna un objeto <code>UserDetails</code>.
+          </p>
+          <p>
+            En este proyecto se implementa en <code>UserDetailsServiceImp</code> (anotada con <code>@Service</code>, por lo que Spring la registra automáticamente como bean en el contexto):
+          </p>
+          <ul>
+            <li>Busca la entidad <code>UserSec</code> mediante <code>userRepo.findUserEntityByUsername(username)</code>; si no existe, lanza <code>UsernameNotFoundException</code>.</li>
+            <li>Construye la lista de <code>SimpleGrantedAuthority</code> agregando los roles con prefijo <code>ROLE_</code> y los permisos asociados a cada rol.</li>
+            <li>Devuelve un <code>org.springframework.security.core.userdetails.User</code> con username, password cifrado, flags de estado (<code>enabled</code>, <code>accountNotExpired</code>, <code>credentialNotExpired</code>, <code>accountNotLocked</code>) y la lista de autoridades.</li>
+          </ul>
+          <pre><code>return new User(
+    userSec.getUsername(),
+    userSec.getPassword(),
+    userSec.isEnabled(),
+    userSec.isAccountNotExpired(),
+    userSec.isCredentialNotExpired(),
+    userSec.isAccountNotLocked(),
+    authorityList
+);</code></pre>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/service/UserDetailsServiceImp.java</code> — Clase <code>UserDetailsServiceImp</code> (líneas 24–25) y método <code>loadUserByUsername(String username)</code> (líneas 36–64).</li>
+              <li><code>src/main/java/progsegura/tp8/model/UserSec.java</code> — Entidad JPA mapeada a la tabla <code>users</code> (líneas 12–38).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P02 -->
+      <article class="qa-card" data-cat="beans">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P02</span>
+              <span class="q-cat">Beans y Autenticación</span>
+            </span>
+            <span>¿Para qué sirven los beans <code>AuthenticationManager</code>, <code>AuthenticationProvider</code> y <code>DaoAuthenticationProvider</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            Forman la arquitectura estándar de autenticación de Spring Security:
+          </p>
+          <ul>
+            <li><strong><code>AuthenticationManager</code></strong>: Es el coordinador principal. Recibe un objeto <code>Authentication</code> sin autenticar (por ejemplo, usuario + contraseña) y delega su validación al <code>AuthenticationProvider</code> adecuado.</li>
+            <li><strong><code>AuthenticationProvider</code></strong>: Define la estrategia concreta de autenticación (base de datos, LDAP, OAuth2, etc.).</li>
+            <li><strong><code>DaoAuthenticationProvider</code></strong>: Es la implementación estándar para autenticar contra base de datos. En <code>SecurityConfig</code> se configura conectándole dos piezas clave: el <code>UserDetailsService</code> (para buscar el usuario) y el <code>PasswordEncoder</code> (para comparar la contraseña ingresada contra el hash guardado).</li>
+          </ul>
+          <pre><code>@Bean
+public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
+    DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+    provider.setPasswordEncoder(passwordEncoder());
+    provider.setUserDetailsService(userDetailsService);
+    return provider;
+}</code></pre>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/security/config/SecurityConfig.java</code> — Bean <code>authenticationManager(...)</code> (líneas 63–66) y bean <code>authenticationProvider(UserDetailsService)</code> (líneas 68–74).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P03 -->
+      <article class="qa-card" data-cat="beans">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P03</span>
+              <span class="q-cat">Beans y Autenticación</span>
+            </span>
+            <span>¿Por qué se declara un bean <code>PasswordEncoder</code> con <code>BCryptPasswordEncoder</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            Las contraseñas <strong>nunca</strong> deben guardarse en texto plano en la base de datos. <code>BCryptPasswordEncoder</code> aplica la función de hashing adaptativa <strong>BCrypt</strong>, que además genera automáticamente un <em>salt</em> aleatorio distinto para cada contraseña.
+          </p>
+          <ul>
+            <li><strong>Al registrar/actualizar un usuario</strong>: se llama a <code>passwordEncoder.encode(rawPassword)</code> para almacenar el hash en MySQL.</li>
+            <li><strong>Al hacer login</strong>: se usa <code>passwordEncoder.matches(rawPassword, encodedPassword)</code>. BCrypt extrae el salt del hash almacenado, hashea la contraseña recibida y compara ambos resultados de forma segura.</li>
+          </ul>
+          <div class="callout tip">
+            Dos usuarios con la misma clave (ej. <code>"1234"</code>) tendrán hashes completamente distintos en MySQL gracias al salt individual.
+          </div>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/security/config/SecurityConfig.java</code> — Bean <code>passwordEncoder()</code> (líneas 76–79).</li>
+              <li><code>src/main/java/progsegura/tp8/service/UserService.java</code> — Métodos <code>save(...)</code> (línea 34), <code>update(...)</code> (línea 50) y <code>encriptPassword(...)</code> (líneas 63–66).</li>
+              <li><code>src/main/java/progsegura/tp8/Tp8Application.java</code> — Método <code>initData(...)</code> donde se cifran las claves iniciales (líneas 51–65).</li>
+              <li><code>src/main/java/progsegura/tp8/service/UserDetailsServiceImp.java</code> — Validación con <code>passwordEncoder.matches(...)</code> en <code>authenticate(...)</code> (línea 86).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P04 -->
+      <article class="qa-card" data-cat="beans">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P04</span>
+              <span class="q-cat">Beans y Autenticación</span>
+            </span>
+            <span>¿Qué diferencia hay entre validar credenciales manualmente en <code>UserDetailsServiceImp</code> vs usar <code>AuthenticationManager.authenticate()</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            En este proyecto, <code>UserDetailsServiceImp.authenticate(username, password)</code> llama directamente a <code>this.loadUserByUsername(username)</code> y verifica <code>passwordEncoder.matches(...)</code>, devolviendo un <code>UsernamePasswordAuthenticationToken</code>.
+          </p>
+          <p>
+            Si en cambio se delegara en <code>AuthenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password))</code>, <code>DaoAuthenticationProvider</code> ejecutaría automáticamente validaciones adicionales sobre los flags de <code>UserDetails</code>:
+          </p>
+          <ul>
+            <li><code>isEnabled()</code> → lanza <code>DisabledException</code> si es <code>false</code>.</li>
+            <li><code>isAccountNonLocked()</code> → lanza <code>LockedException</code> si es <code>false</code>.</li>
+            <li><code>isAccountNonExpired()</code> → lanza <code>AccountExpiredException</code>.</li>
+            <li><code>isCredentialsNonExpired()</code> → lanza <code>CredentialsExpiredException</code>.</li>
+          </ul>
+          <div class="callout warn">
+            En <code>UserDetailsServiceImp.authenticate()</code> actualmente solo se valida existencia del usuario y coincidencia de contraseña; no se comprueban explícitamente los 4 flags booleanos de <code>UserSec</code>, algo que <code>DaoAuthenticationProvider</code> sí hace de serie.
+          </div>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/service/UserDetailsServiceImp.java</code> — Métodos <code>loginUser(...)</code> (líneas 66–77) y <code>authenticate(...)</code> (líneas 79–91).</li>
+              <li><code>src/main/java/progsegura/tp8/controller/AuthenticationController.java</code> — Endpoint <code>POST /auth/login</code> que invoca a <code>loginUser(...)</code> (líneas 22–25).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P05 -->
+      <article class="qa-card" data-cat="autorizacion">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P05</span>
+              <span class="q-cat">hasRole / hasAuthority / hasPermission</span>
+            </span>
+            <span>¿Cuál es la diferencia exacta entre <code>hasRole(...)</code> y <code>hasAuthority(...)</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            Internamente en Spring Security, tanto roles como permisos se representan como objetos <code>GrantedAuthority</code> (cadenas de texto). La diferencia está en el <strong>prefijo automático <code>ROLE_</code></strong>:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Expresión</th>
+                <th>Qué busca exactamente en <code>GrantedAuthority</code></th>
+                <th>Ejemplo en este proyecto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>hasRole('ADMINISTRADOR')</code></td>
+                <td>Agrega automáticamente <code>ROLE_</code> y busca <code>ROLE_ADMINISTRADOR</code></td>
+                <td><code>@PreAuthorize("hasRole('ADMINISTRADOR')")</code> en <code>UserController</code></td>
+              </tr>
+              <tr>
+                <td><code>hasAuthority('ROLE_ADMINISTRADOR')</code></td>
+                <td>Busca la cadena literal exacta sin agregar prefijos</td>
+                <td>Equivalente funcional a <code>hasRole('ADMINISTRADOR')</code></td>
+              </tr>
+              <tr>
+                <td><code>hasAuthority('UPDATE')</code></td>
+                <td>Busca el permiso literal <code>UPDATE</code> (sin <code>ROLE_</code>)</td>
+                <td>Permisos cargados en <code>UserDetailsServiceImp</code> (<code>READ</code>, <code>CREATE</code>, <code>UPDATE</code>, <code>DELETE</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            Por eso en <code>UserDetailsServiceImp</code> los roles se guardan como <code>"ROLE_" + role.getRole()</code> y los permisos como <code>permission.getPermissionName()</code> sin prefijo. Si pusieras <code>hasRole('ROLE_ADMINISTRADOR')</code>, Spring buscaría <code>ROLE_ROLE_ADMINISTRADOR</code> y fallaría.
+          </div>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/service/UserDetailsServiceImp.java</code> — Mapeo de roles con prefijo <code>"ROLE_"</code> (líneas 43–46) y mapeo de permisos sin prefijo (líneas 49–53).</li>
+              <li><code>src/main/java/progsegura/tp8/controller/UserController.java</code> — Uso de <code>@PreAuthorize("hasRole('ADMINISTRADOR')")</code> (línea 15).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P06 -->
+      <article class="qa-card" data-cat="autorizacion">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P06</span>
+              <span class="q-cat">hasRole / hasAuthority / hasPermission</span>
+            </span>
+            <span>¿Cómo funcionan <code>hasAnyRole(...)</code> y <code>hasAnyAuthority(...)</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            Evalúan si el usuario autenticado posee <strong>al menos uno</strong> de los roles o autoridades listados (lógica OR):
+          </p>
+          <ul>
+            <li><code>hasAnyRole('ADMINISTRADOR', 'PROFESOR', 'ESTUDIANTE')</code>: permite el acceso si el usuario tiene <code>ROLE_ADMINISTRADOR</code>, <code>ROLE_PROFESOR</code> o <code>ROLE_ESTUDIANTE</code>.</li>
+            <li><code>hasAnyAuthority('READ', 'UPDATE')</code>: permite el acceso si el usuario tiene al menos la autoridad literal <code>READ</code> o <code>UPDATE</code>.</li>
+          </ul>
+          <p>
+            También pueden combinarse con operadores SpEL como <code>and</code>, <code>or</code> y <code>!</code>, por ejemplo:
+            <code>@PreAuthorize("hasRole('ADMINISTRADOR') or hasAuthority('UPDATE')")</code>.
+          </p>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/controller/CursoController.java</code> — <code>getAllCursos()</code> (línea 24), <code>getCursoById(...)</code> (línea 30) y <code>updateCurso(...)</code> (línea 47).</li>
+              <li><code>src/main/java/progsegura/tp8/controller/EstudianteController.java</code> — <code>getAllEstudiantes()</code> (línea 22) y <code>getEstudianteById(...)</code> (línea 28).</li>
+              <li><code>src/main/java/progsegura/tp8/controller/ProfesorController.java</code> — <code>getAllProfesores()</code> (línea 22) y <code>getProfesorById(...)</code> (línea 28).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P07 -->
+      <article class="qa-card" data-cat="autorizacion">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P07</span>
+              <span class="q-cat">hasRole / hasAuthority / hasPermission</span>
+            </span>
+            <span>¿Qué es <code>hasPermission(...)</code> en Spring Security, cómo funciona y en qué se diferencia de <code>hasAuthority</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            <code>hasPermission(...)</code> es una expresión SpEL pensada para <strong>autorización a nivel de instancia de dominio (ACL / ABAC)</strong>: no solo pregunta "¿qué rol o permiso genérico tienes?", sino "¿tienes permiso para hacer <em>X acción</em> sobre <em>este objeto específico</em>?".
+          </p>
+          <p>Existen dos firmas principales:</p>
+          <ul>
+            <li><code>hasPermission(Object targetDomainObject, Object permission)</code> — ej: <code>@PreAuthorize("hasPermission(#curso, 'WRITE')")</code></li>
+            <li><code>hasPermission(Serializable targetId, String targetType, Object permission)</code> — ej: <code>@PreAuthorize("hasPermission(#id, 'Curso', 'UPDATE')")</code></li>
+          </ul>
+          <p>
+            Para que <code>hasPermission</code> funcione, se debe implementar la interfaz <code>PermissionEvaluator</code> (con sus dos métodos <code>hasPermission(...)</code>) y registrarla en un <code>DefaultMethodSecurityExpressionHandler</code> como bean en <code>SecurityConfig</code>.
+          </p>
+          <div class="callout tip">
+            <strong>Relación con este proyecto:</strong> En TP8, el requerimiento de que un <code>PROFESOR</code> solo pueda editar sus propios cursos es un caso clásico donde podría usarse <code>hasPermission(#id, 'Curso', 'UPDATE')</code> con un <code>PermissionEvaluator</code>. En su lugar, el proyecto lo resuelve de forma explícita en <code>CursoService.update(...)</code> comparando el profesor del curso con <code>currentUsername</code> y lanzando <code>AccessDeniedException</code>.
+          </div>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/security/config/SecurityConfig.java</code> — Habilitación de SpEL en métodos con <code>@EnableMethodSecurity(prePostEnabled = true)</code> (línea 26).</li>
+              <li><code>src/main/java/progsegura/tp8/controller/CursoController.java</code> — Método <code>updateCurso(...)</code> que extrae <code>isAdmin</code> y <code>username</code> de <code>Authentication</code> (líneas 46–56).</li>
+              <li><code>src/main/java/progsegura/tp8/service/CursoService.java</code> — Validación de propiedad del curso en <code>update(...)</code> (líneas 64–73).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P08 (antes P09) -->
+      <article class="qa-card" data-cat="autorizacion">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P08</span>
+              <span class="q-cat">hasRole / hasAuthority / hasPermission</span>
+            </span>
+            <span>¿Por qué el proyecto carga permisos (<code>READ</code>, <code>CREATE</code>, <code>UPDATE</code>, <code>DELETE</code>) en el JWT si los controladores usan <code>hasRole</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            El modelo de datos implementa un esquema completo de <strong>RBAC (Role-Based Access Control)</strong> con tres entidades: <code>UserSec</code> ↔ <code>Role</code> ↔ <code>Permission</code>. En <code>Tp8Application.initData()</code> se asignan:
+          </p>
+          <ul>
+            <li><code>ADMINISTRADOR</code> → <code>READ, CREATE, UPDATE, DELETE</code></li>
+            <li><code>PROFESOR</code> → <code>READ, UPDATE</code></li>
+            <li><code>ESTUDIANTE</code> → <code>READ</code></li>
+          </ul>
+          <p>
+            <code>UserDetailsServiceImp</code> aplana tanto los roles (<code>ROLE_...</code>) como los permisos en <code>authorityList</code>, y <code>JwtUtils.createToken()</code> los incluye en el claim <code>authorities</code>. Aunque hoy los controladores usan <code>hasRole</code>/<code>hasAnyRole</code>, tener los permisos en el <code>SecurityContext</code> deja la arquitectura lista para usar control granular con <code>@PreAuthorize("hasAuthority('CREATE')")</code> o combinarlos sin cambiar el modelo ni el filtro JWT.
+          </p>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/Tp8Application.java</code> — Creación de permisos y asignación a roles en <code>initData(...)</code> (líneas 33–48).</li>
+              <li><code>src/main/java/progsegura/tp8/model/Role.java</code> y <code>Permission.java</code> — Relación <code>@ManyToMany</code> <code>permissionsList</code> (<code>Role.java</code>, líneas 25–31).</li>
+              <li><code>src/main/java/progsegura/tp8/service/UserDetailsServiceImp.java</code> — Carga de permisos en <code>authorityList</code> (líneas 49–53).</li>
+              <li><code>src/main/java/progsegura/tp8/utils/JwtUtils.java</code> — Serialización en claim <code>"authorities"</code> dentro de <code>createToken(...)</code> (líneas 36–44).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P09 (antes P10) -->
+      <article class="qa-card" data-cat="autorizacion">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P09</span>
+              <span class="q-cat">hasRole / hasAuthority / hasPermission</span>
+            </span>
+            <span>¿Qué ocurre cuando un controlador tiene <code>@PreAuthorize</code> a nivel de clase, como <code>UserController</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            En <code>UserController</code>, <code>RoleController</code> y <code>PermissionController</code>, la anotación <code>@PreAuthorize("hasRole('ADMINISTRADOR')")</code> está colocada sobre la clase. Esto aplica automáticamente la regla a <strong>todos los métodos públicos</strong> del controlador (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>), evitando repetirla en cada endpoint.
+          </p>
+          <p>
+            Si un método dentro de esa clase definiera su propio <code>@PreAuthorize</code>, la anotación a nivel de método sobrescribe la de clase para ese endpoint en particular.
+          </p>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/controller/UserController.java</code> — Anotación de clase <code>@PreAuthorize("hasRole('ADMINISTRADOR')")</code> (línea 15).</li>
+              <li><code>src/main/java/progsegura/tp8/controller/RoleController.java</code> — Anotación de clase (línea 15).</li>
+              <li><code>src/main/java/progsegura/tp8/controller/PermissionController.java</code> — Anotación de clase (línea 15).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P10 (antes P11) -->
+      <article class="qa-card" data-cat="filtros">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P10</span>
+              <span class="q-cat">SecurityFilterChain y Filtros</span>
+            </span>
+            <span>¿Para qué sirve el bean <code>SecurityFilterChain</code> en Spring Security 6?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            En Spring Security 6 (que eliminó el antiguo <code>WebSecurityConfigurerAdapter</code>), <code>SecurityFilterChain</code> es el bean que define de forma declarativa la cadena de filtros HTTP que protege la aplicación. En <code>SecurityConfig</code> configura:
+          </p>
+          <ol>
+            <li>Desactivación de CSRF y HTTP Basic.</li>
+            <li>Política de sesiones <code>STATELESS</code>.</li>
+            <li>Reglas de acceso por URL (<code>/auth/login</code> y <code>/error</code> públicos; <code>anyRequest().authenticated()</code>).</li>
+            <li>Manejadores JSON personalizados para <code>401</code> y <code>403</code>.</li>
+            <li>Inserción del filtro personalizado <code>JwtTokenValidator</code>.</li>
+          </ol>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/security/config/SecurityConfig.java</code> — Método <code>@Bean public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity)</code> (líneas 32–61).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P11 (antes P12) -->
+      <article class="qa-card" data-cat="filtros">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P11</span>
+              <span class="q-cat">SecurityFilterChain y Filtros</span>
+            </span>
+            <span>¿Por qué se deshabilita CSRF (<code>csrf.disable()</code>) en esta API REST?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            El ataque <strong>CSRF (Cross-Site Request Forgery)</strong> explota que los navegadores envían automáticamente las <em>cookies</em> de sesión en peticiones originadas desde sitios maliciosos de terceros.
+          </p>
+          <p>
+            En esta API REST <em>stateless</em> no se usan sesiones HTTP ni cookies para autenticar; el cliente debe enviar explícitamente el token JWT en el header HTTP <code>Authorization: Bearer &lt;token&gt;</code> mediante JavaScript o un cliente HTTP. Como un sitio externo no puede leer ni adjuntar ese header automáticamente, la vulnerabilidad CSRF tradicional no aplica, y mantener CSRF activo bloquearía peticiones <code>POST/PUT/DELETE</code> sin token CSRF.
+          </p>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/security/config/SecurityConfig.java</code> — Configuración <code>.csrf(csrf -&gt; csrf.disable())</code> dentro de <code>securityFilterChain(...)</code> (línea 35).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P12 (antes P13) -->
+      <article class="qa-card" data-cat="filtros">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P12</span>
+              <span class="q-cat">SecurityFilterChain y Filtros</span>
+            </span>
+            <span>¿Qué significa <code>SessionCreationPolicy.STATELESS</code> y qué implicancias tiene?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            Indica a Spring Security que <strong>nunca cree ni utilice una <code>HttpSession</code></strong> en el servidor para almacenar el <code>SecurityContext</code> entre peticiones.
+          </p>
+          <ul>
+            <li>Cada petición HTTP es independiente y debe traer su propio JWT válido en el header <code>Authorization</code>.</li>
+            <li>Mejora la escalabilidad horizontal (cualquier instancia del servidor puede validar el token con la misma clave secreta sin compartir sesiones en memoria o Redis).</li>
+            <li>Si no se envía el token en la siguiente petición, el servidor no "recuerda" al usuario y responde <code>401 Unauthorized</code>.</li>
+          </ul>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/security/config/SecurityConfig.java</code> — Configuración <code>.sessionManagement(session -&gt; session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))</code> (línea 37).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P13 (antes P17) -->
+      <article class="qa-card" data-cat="jwt">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P13</span>
+              <span class="q-cat">JWT Stateless</span>
+            </span>
+            <span>¿Qué claims se incluyen en el JWT generado por <code>JwtUtils</code> y para qué sirve cada uno?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>En <code>JwtUtils.createToken(Authentication)</code> se construye el payload del JWT con los siguientes claims:</p>
+          <table>
+            <thead>
+              <tr><th>Claim</th><th>Valor en el proyecto</th><th>Propósito</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>iss</code></td><td><code>UNIVERSIDAD-SEC</code></td><td>Emisor oficial del token (validado al verificar).</td></tr>
+              <tr><td><code>sub</code></td><td><code>username</code></td><td>Sujeto/identidad del usuario autenticado.</td></tr>
+              <tr><td><code>authorities</code></td><td>Ej: <code>"ROLE_PROFESOR,READ,UPDATE"</code></td><td>Roles y permisos serializados separados por coma.</td></tr>
+              <tr><td><code>iat</code></td><td>Fecha actual</td><td>Momento de emisión (<em>Issued At</em>).</td></tr>
+              <tr><td><code>exp</code></td><td><code>+1800000</code> ms (30 min)</td><td>Expiración; pasado este tiempo es rechazado.</td></tr>
+              <tr><td><code>jti</code></td><td><code>UUID.randomUUID()</code></td><td>Identificador único del token (<em>JWT ID</em>).</td></tr>
+              <tr><td><code>nbf</code></td><td><code>now - 1000</code> ms</td><td><em>Not Before</em>, con 1s de tolerancia ante desfase de reloj.</td></tr>
+            </tbody>
+          </table>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/utils/JwtUtils.java</code> — Método <code>createToken(Authentication)</code> (líneas 31–50; cada claim configurado en líneas 41–49).</li>
+              <li><code>src/main/resources/application.properties</code> — Propiedad <code>security.jwt.user.generator</code> (<code>UNIVERSIDAD-SEC</code>) y <code>security.jwt.private.key</code> (líneas 15–16).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P14 (antes P18) -->
+      <article class="qa-card" data-cat="jwt">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P14</span>
+              <span class="q-cat">JWT Stateless</span>
+            </span>
+            <span>¿Qué diferencia hay entre la validación en <code>JwtTokenValidator</code> y <code>JwtUtils.validateToken(...)</code>?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>Operan en capas distintas y son complementarias:</p>
+          <ul>
+            <li><strong><code>JwtUtils.validateToken(String token)</code> (Capa Criptográfica)</strong>: No sabe nada de HTTP ni de Spring Security. Verifica la firma <code>HMAC256</code> con la clave secreta, el emisor (<code>iss</code>), la expiración (<code>exp</code>) y el <code>nbf</code>. Devuelve <code>DecodedJWT</code> o lanza <code>JWTVerificationException</code>.</li>
+            <li><strong><code>JwtTokenValidator.doFilterInternal(...)</code> (Capa Web / Spring Security)</strong>: Intercepta la petición HTTP, omite <code>/auth/login</code>, revisa el header <code>Authorization</code> y el prefijo <code>"Bearer "</code>, llama a <code>JwtUtils.validateToken</code>, convierte los <code>authorities</code> con <code>AuthorityUtils.commaSeparatedStringToAuthorityList</code> y carga el <code>UsernamePasswordAuthenticationToken</code> en el <code>SecurityContextHolder</code>.</li>
+          </ul>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/utils/JwtUtils.java</code> — Método <code>validateToken(String token)</code> (líneas 55–66).</li>
+              <li><code>src/main/java/progsegura/tp8/security/config/filter/JwtTokenValidator.java</code> — Método <code>doFilterInternal(...)</code> (líneas 33–68; llamada a <code>validateToken</code> en línea 50 y carga de contexto en líneas 55–61).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P15 (antes P20) -->
+      <article class="qa-card" data-cat="jwt">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P15</span>
+              <span class="q-cat">JWT Stateless</span>
+            </span>
+            <span>¿Qué ventajas y desventajas tiene guardar los roles y permisos dentro del JWT en un sistema Stateless?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <ul>
+            <li><strong>Ventaja (Rendimiento y Desacoplamiento)</strong>: <code>JwtTokenValidator</code> reconstruye las autoridades leyendo el claim <code>authorities</code> sin hacer ninguna consulta SQL a MySQL en cada petición.</li>
+            <li><strong>Desventaja (Desactualización y Revocación)</strong>: Si un administrador cambia el rol de un usuario o lo deshabilita, el usuario seguirá teniendo acceso con los permisos antiguos hasta que el token expire (30 minutos en este proyecto), salvo que se implemente una lista negra (<em>blacklist</em>) o tokens de corta duración con <em>Refresh Token</em>.</li>
+          </ul>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/utils/JwtUtils.java</code> — Claim <code>"authorities"</code> (línea 44) y expiración de 30 minutos <code>+ 1800000</code> ms (línea 46).</li>
+              <li><code>src/main/java/progsegura/tp8/security/config/filter/JwtTokenValidator.java</code> — Extracción de <code>"authorities"</code> sin consultar la base de datos (líneas 53–55).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P16 (antes P21) -->
+      <article class="qa-card" data-cat="dominio">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P16</span>
+              <span class="q-cat">Dominio y Errores</span>
+            </span>
+            <span>¿Cuál es la diferencia entre <code>401 Unauthorized</code> y <code>403 Forbidden</code> en Spring Security y qué componentes los generan?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <table>
+            <thead>
+              <tr><th>Código HTTP</th><th>Significado</th><th>Componente en <code>SecurityConfig</code></th><th>Cuándo ocurre</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>401 Unauthorized</strong></td>
+                <td>No autenticado (identidad desconocida o inválida)</td>
+                <td><code>AuthenticationEntryPoint</code></td>
+                <td>Petición sin header <code>Authorization</code>, con token malformado/expirado, o login con clave errónea.</td>
+              </tr>
+              <tr>
+                <td><strong>403 Forbidden</strong></td>
+                <td>Autenticado, pero sin permisos suficientes</td>
+                <td><code>AccessDeniedHandler</code></td>
+                <td>Ej: Un <code>ESTUDIANTE</code> intenta acceder a <code>GET /api/profesores</code> o un <code>PROFESOR</code> intenta editar un curso ajeno.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/security/config/SecurityConfig.java</code> — Bloque <code>.exceptionHandling(...)</code>: <code>authenticationEntryPoint</code> para <code>401</code> (líneas 48–52) y <code>accessDeniedHandler</code> para <code>403</code> (líneas 53–57).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- P17 (antes P23) -->
+      <article class="qa-card" data-cat="dominio">
+        <button class="qa-question">
+          <span class="qa-q-left">
+            <span class="qa-badges">
+              <span class="q-num">P17</span>
+              <span class="q-cat">Dominio y Errores</span>
+            </span>
+            <span>¿Por qué el módulo de seguridad (<code>UserSec</code>) está desacoplado de <code>Profesor</code> y <code>Estudiante</code> sin claves foráneas en la BD?</span>
+          </span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="qa-answer">
+          <p>
+            Por <strong>separación de responsabilidades</strong>: las tablas de seguridad (<code>users</code>, <code>roles</code>, <code>permissions</code>) gestionan autenticación y autorización, mientras que las tablas académicas (<code>profesores</code>, <code>estudiantes</code>, <code>cursos</code>) modelan el dominio del negocio.
+          </p>
+          <p>
+            La vinculación se resuelve lógicamente a nivel de aplicación haciendo coincidir el <code>username</code> del usuario autenticado (ej. <code>"profe.juan"</code>) con el campo <code>email</code> del profesor. Esto permite cambiar o migrar el proveedor de identidad (por ejemplo, a OAuth2/Keycloak) sin alterar el esquema de tablas académicas.
+          </p>
+          <div class="code-loc">
+            <strong>Ubicación exacta en el código:</strong>
+            <ul>
+              <li><code>src/main/java/progsegura/tp8/Tp8Application.java</code> — Creación separada de <code>UserSec</code> (<code>"profe.juan"</code>, líneas 54–56) y <code>Profesor</code> (<code>email = "profe.juan"</code>, líneas 68–71).</li>
+              <li><code>src/main/java/progsegura/tp8/service/CursoService.java</code> — Vinculación lógica en <code>update(...)</code> comparando <code>curso.getProfesor().getEmail()</code> y <code>getNombre()</code> contra <code>currentUsername</code> (líneas 66–68).</li>
+              <li><code>README.md</code> — Sección <em>"Separación Arquitectónica: Módulo de Seguridad vs. Dominio Académico"</em> (líneas 62–80).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer>
+    Versión para proyección — Proyecto <strong>TP8 — Programación Segura (Spring Security 6 + JWT)</strong>.
+  </footer>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.qa-card'));
+    const searchInput = document.getElementById('searchInput');
+    const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+    const toggleAllBtn = document.getElementById('toggleAllBtn');
+    const visibleCount = document.getElementById('visibleCount');
+
+    let activeCategory = 'all';
+
+    cards.forEach(card => {
+      card.querySelector('.qa-question').addEventListener('click', () => {
+        card.classList.toggle('open');
+      });
+    });
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      let shown = 0;
+
+      cards.forEach(card => {
+        const catMatch = activeCategory === 'all' || card.dataset.cat === activeCategory;
+        const textMatch = q === '' || card.textContent.toLowerCase().includes(q);
+        const visible = catMatch && textMatch;
+        card.classList.toggle('hidden', !visible);
+        if (visible) shown++;
+      });
+
+      visibleCount.textContent = `Mostrando ${shown} de ${cards.length} preguntas`;
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat;
+        applyFilters();
+      });
+    });
+
+    let allExpanded = false;
+    toggleAllBtn.addEventListener('click', () => {
+      allExpanded = !allExpanded;
+      cards.forEach(card => {
+        if (!card.classList.contains('hidden')) {
+          card.classList.toggle('open', allExpanded);
+        }
+      });
+      toggleAllBtn.textContent = allExpanded ? 'Colapsar todas' : 'Expandir todas';
+    });
+  </script>
+</body>
+</html>
